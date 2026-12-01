@@ -13,6 +13,8 @@ export const AW_SQL_TAGS = [
 export const AW_COPY = {
   titleAr: "تحليل المبيعات والربحية (T-SQL – AdventureWorks)",
   titleEn: "Sales & Profitability Analysis (T-SQL – AdventureWorks)",
+  badgeAr: "كود SQL · ليس داشبورد",
+  badgeEn: "SQL Script · Not a Dashboard",
   cardSummaryAr:
     "استعلام T-SQL لتحليل الإيرادات وصافي الربح والنمو السنوي (YoY) عبر الأقاليم والفئات، مع فلترة تلقائية للسنوات المكتملة فقط.",
   cardSummaryEn:
@@ -29,40 +31,85 @@ export const AW_KPI_TILES = [
     labelAr: "الإيرادات (2013)",
     labelEn: "Revenue (2013)",
     value: "$43.34M",
+    subAr: "9 قطاعات معتمدة",
+    subEn: "9 validated segments",
+    accent: "sky" as const,
   },
   {
     id: "profit",
     labelAr: "صافي الربح",
     labelEn: "Net Profit",
     value: "$3.28M",
+    subAr: "بعد خصم التكلفة",
+    subEn: "After standard cost",
+    accent: "emerald" as const,
   },
   {
     id: "top-margin",
     labelAr: "أعلى هامش ربح",
-    labelEn: "Top Margin",
-    value: "49.63% (Accessories)",
+    labelEn: "Highest Margin",
+    value: "49.63%",
+    subAr: "إكسسوارات أوروبا",
+    subEn: "Europe Accessories",
+    accent: "teal" as const,
   },
   {
     id: "low-margin",
     labelAr: "أضعف هامش ربح",
     labelEn: "Lowest Margin",
-    value: "2.03% (NA Bikes)",
+    value: "2.03%",
+    subAr: "دراجات أمريكا الشمالية",
+    subEn: "North America Bikes",
+    accent: "amber" as const,
+  },
+] as const;
+
+export const AW_PIPELINE_STEPS = [
+  {
+    step: "CTE 01",
+    name: "CompleteYears",
+    descAr: "حصر السنوات المكتملة (12 شهراً) فقط لمنع تشوّه نسب النمو.",
+    descEn: "Filters to complete 12-month years to prevent distorted YoY %.",
+  },
+  {
+    step: "CTE 02",
+    name: "BaseSales",
+    descAr: "ربط 6 جداول (الطلبات، التفاصيل، المنتجات، الأقاليم، الفئات).",
+    descEn: "Joins 6 tables (orders, details, products, territories, categories).",
+  },
+  {
+    step: "CTE 03",
+    name: "YearlyCategoryMetrics",
+    descAr: "حساب الإيرادات والتكلفة وصافي الربح والهامش مع حماية NULLIF.",
+    descEn: "Computes revenue, cost, net profit & margin with NULLIF guards.",
+  },
+  {
+    step: "CTE 04",
+    name: "WindowAnalytics",
+    descAr: "تطبيق LAG و DENSE_RANK و Running SUM للنمو السنوي والترتيب.",
+    descEn: "Applies LAG, DENSE_RANK & running SUM for YoY growth & ranking.",
   },
 ] as const;
 
 export const AW_INSIGHTS = [
   {
     id: "na-bikes",
+    tagAr: "أعلى إيراد",
+    tagEn: "Revenue Leader",
     ar: "دراجات أمريكا الشمالية حققت أعلى إيراد ($23.90M) لكن بهامش ربح ضعيف (2.03%).",
     en: "North America Bikes generated the highest revenue ($23.90M) at a thin 2.03% margin.",
   },
   {
     id: "accessories",
+    tagAr: "أعلى ربحية",
+    tagEn: "Margin Champion",
     ar: "فئة الإكسسوارات سجلت أعلى هامش ربح (47%–50%) مع قفزة قوية في النمو السنوي.",
     en: "Accessories delivered the highest margins (47%–50%) with strong YoY growth.",
   },
   {
     id: "pacific",
+    tagAr: "كفاءة صافي الربح",
+    tagEn: "Profit Efficiency",
     ar: "دراجات Pacific حققت صافي ربح ($1.09M) أعلى من أمريكا الشمالية بفضل هامش 27.57%.",
     en: "Pacific Bikes generated higher net profit ($1.09M) than North America via a 27.57% margin.",
   },
