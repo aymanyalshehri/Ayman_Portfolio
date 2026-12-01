@@ -10,18 +10,23 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { projects } from "@/data/portfolio";
+import { AW_COPY } from "@/data/adventureworks-sql";
 import { getProjectImageUrl, withBasePath } from "@/components/project-utils";
+import { AdventureWorksModal } from "@/components/adventureworks-modal";
+import { useLanguage } from "@/components/language-context";
 
 export { getProjectImageUrl };
 
 type Project = (typeof projects)[number];
 
+const SQL_PROJECT_SLUG = "adventureworks-executive-sql-yoy-analysis";
+
 export function ProjectVisual({
   imageUrl,
   title,
   category,
-  accent = "teal",
   onZoom,
+  onOpenModal,
   href,
 }: {
   imageUrl?: string;
@@ -29,6 +34,7 @@ export function ProjectVisual({
   category?: string;
   accent?: string;
   onZoom?: (imgUrl: string) => void;
+  onOpenModal?: () => void;
   href?: string;
 }) {
   const safeImageUrl = imageUrl ? encodeURI(imageUrl) : null;
@@ -36,6 +42,11 @@ export function ProjectVisual({
   const content = (
     <div
       onClick={(e) => {
+        if (onOpenModal) {
+          e.preventDefault();
+          onOpenModal();
+          return;
+        }
         if (safeImageUrl && onZoom && !href) {
           e.preventDefault();
           onZoom(safeImageUrl);
@@ -46,7 +57,7 @@ export function ProjectVisual({
       {safeImageUrl ? (
         <img
           src={safeImageUrl}
-          alt={`${title} dashboard preview`}
+          alt={`${title} preview`}
           className="h-full w-full object-cover object-top transition duration-500 ease-out group-hover/img:scale-105"
         />
       ) : (
@@ -59,7 +70,12 @@ export function ProjectVisual({
       <div className="absolute inset-0 bg-gradient-to-t from-[#0a0e16] via-[#0a0e16]/15 to-transparent opacity-65 group-hover/img:opacity-35 transition-opacity" />
 
       {/* Zoom or Open hint badge */}
-      {onZoom && safeImageUrl ? (
+      {onOpenModal ? (
+        <div className="zoom-hint flex items-center gap-1.5">
+          <Sparkles className="h-3.5 w-3.5 text-teal-300" />
+          <span>عرض التحليل ←</span>
+        </div>
+      ) : onZoom && safeImageUrl ? (
         <button
           type="button"
           onClick={(e) => {
@@ -90,8 +106,24 @@ export function ProjectVisual({
     </div>
   );
 
+  if (onOpenModal) {
+    return (
+      <button
+        type="button"
+        onClick={onOpenModal}
+        className="block w-full text-right cursor-pointer"
+      >
+        {content}
+      </button>
+    );
+  }
+
   if (href) {
-    return <Link href={href} className="block">{content}</Link>;
+    return (
+      <Link href={href} className="block">
+        {content}
+      </Link>
+    );
   }
 
   return content;
@@ -106,38 +138,52 @@ export function ProjectCard({
   index?: number;
   onZoom?: (imgUrl: string) => void;
 }) {
+  const { lang, t } = useLanguage();
   const defaultImg = getProjectImageUrl(project);
   const [activeImage, setActiveImage] = useState<string>(defaultImg);
+  const [modalOpen, setModalOpen] = useState(false);
+
+  const isSqlCaseStudy = project.slug === SQL_PROJECT_SLUG;
+  const displayTitle = isSqlCaseStudy
+    ? t(AW_COPY.titleAr, AW_COPY.titleEn)
+    : project.title;
+  const displaySummary = isSqlCaseStudy
+    ? t(AW_COPY.cardSummaryAr, AW_COPY.cardSummaryEn)
+    : project.summary;
 
   const galleryImages =
     project.gallery && project.gallery.length > 0
       ? project.gallery.map((img) => withBasePath(img))
       : [];
 
-  const accentBorderClass = {
-    teal: "border-t-[3px] border-t-teal-400 hover:border-teal-400/60",
-    violet: "border-t-[3px] border-t-purple-400 hover:border-purple-400/60",
-    amber: "border-t-[3px] border-t-amber-400 hover:border-amber-400/60",
-    coral: "border-t-[3px] border-t-rose-400 hover:border-rose-400/60",
-    pink: "border-t-[3px] border-t-pink-400 hover:border-pink-400/60",
-  }[project.accent] || "border-t-[3px] border-t-teal-400";
+  const accentBorderClass =
+    {
+      teal: "border-t-[3px] border-t-teal-400 hover:border-teal-400/60",
+      violet: "border-t-[3px] border-t-purple-400 hover:border-purple-400/60",
+      amber: "border-t-[3px] border-t-amber-400 hover:border-amber-400/60",
+      coral: "border-t-[3px] border-t-rose-400 hover:border-rose-400/60",
+      pink: "border-t-[3px] border-t-pink-400 hover:border-pink-400/60",
+    }[project.accent] || "border-t-[3px] border-t-teal-400";
 
   return (
     <article
-      className={`ayman-work-card group flex flex-col justify-between h-full overflow-hidden rounded-2xl border border-white/10 bg-[#121826]/85 backdrop-blur-xl transition duration-300 hover:-translate-y-1.5 shadow-xl text-right ${accentBorderClass}`}
+      className={`ayman-work-card group flex flex-col justify-between h-full overflow-hidden rounded-2xl border border-white/10 bg-[#121826]/85 backdrop-blur-xl transition duration-300 hover:-translate-y-1.5 shadow-xl ${
+        lang === "ar" ? "text-right" : "text-left"
+      } ${accentBorderClass}`}
       data-accent={project.accent}
     >
       <div>
         <ProjectVisual
           imageUrl={activeImage || defaultImg}
-          title={project.title}
+          title={displayTitle}
           category={project.category}
           accent={project.accent}
           onZoom={onZoom}
-          href={`/projects/${project.slug}`}
+          onOpenModal={isSqlCaseStudy ? () => setModalOpen(true) : undefined}
+          href={isSqlCaseStudy ? undefined : `/projects/${project.slug}`}
         />
 
-        {/* Multi-page Thumbnails Strip (if project has multiple dashboard pages) */}
+        {/* Multi-page Thumbnails Strip */}
         {galleryImages.length > 1 && (
           <div className="px-4 py-2.5 bg-slate-950/80 border-b border-white/10 flex items-center justify-between gap-2">
             <span className="text-[0.68rem] font-mono text-teal-300 whitespace-nowrap">
@@ -184,15 +230,30 @@ export function ProjectCard({
                 {project.category}
               </span>
               <span className="text-xs font-mono text-slate-400">
-                مشروع #{String(index + 1).padStart(2, "0")}
+                {t(
+                  `مشروع #${String(index + 1).padStart(2, "0")}`,
+                  `Project #${String(index + 1).padStart(2, "0")}`
+                )}
               </span>
             </div>
 
-            <Link href={`/projects/${project.slug}`}>
-              <h2 className="text-lg sm:text-xl font-bold text-white group-hover:text-teal-300 transition-colors leading-snug">
-                {project.title}
-              </h2>
-            </Link>
+            {isSqlCaseStudy ? (
+              <button
+                type="button"
+                onClick={() => setModalOpen(true)}
+                className="block w-full text-inherit cursor-pointer"
+              >
+                <h2 className="text-lg sm:text-xl font-bold text-white group-hover:text-teal-300 transition-colors leading-snug">
+                  {displayTitle}
+                </h2>
+              </button>
+            ) : (
+              <Link href={`/projects/${project.slug}`}>
+                <h2 className="text-lg sm:text-xl font-bold text-white group-hover:text-teal-300 transition-colors leading-snug">
+                  {displayTitle}
+                </h2>
+              </Link>
+            )}
           </div>
 
           {/* KPI Row */}
@@ -209,19 +270,21 @@ export function ProjectCard({
 
           {/* Summary */}
           <p className="text-xs sm:text-sm text-slate-300 leading-relaxed line-clamp-2">
-            {project.summary}
+            {displaySummary}
           </p>
 
           {/* Manager Value Box */}
-          <div className="p-3 rounded-xl border border-teal-400/20 bg-teal-400/5 space-y-1">
-            <div className="flex items-center gap-1.5 text-[0.7rem] font-mono font-bold text-teal-300">
-              <Briefcase className="h-3.5 w-3.5 shrink-0" />
-              <span>ماذا يستفيد المدير ومتخذ القرار؟</span>
+          {!isSqlCaseStudy && (
+            <div className="p-3 rounded-xl border border-teal-400/20 bg-teal-400/5 space-y-1">
+              <div className="flex items-center gap-1.5 text-[0.7rem] font-mono font-bold text-teal-300">
+                <Briefcase className="h-3.5 w-3.5 shrink-0" />
+                <span>ماذا يستفيد المدير ومتخذ القرار؟</span>
+              </div>
+              <p className="text-xs text-slate-200 leading-relaxed line-clamp-2">
+                {project.impact}
+              </p>
             </div>
-            <p className="text-xs text-slate-200 leading-relaxed line-clamp-2">
-              {project.impact}
-            </p>
-          </div>
+          )}
 
           {/* Technologies Stack */}
           <div className="flex flex-wrap gap-1.5 pt-1">
@@ -239,12 +302,22 @@ export function ProjectCard({
 
       {/* Card Action Footer */}
       <div className="p-5 sm:p-6 pt-3 border-t border-white/10 flex items-center justify-between text-xs font-mono">
-        <Link
-          href={`/projects/${project.slug}`}
-          className="inline-flex items-center gap-1.5 font-bold text-teal-300 hover:text-white transition-colors"
-        >
-          <span>استعراض اللوحة والتفاصيل ←</span>
-        </Link>
+        {isSqlCaseStudy ? (
+          <button
+            type="button"
+            onClick={() => setModalOpen(true)}
+            className="inline-flex items-center gap-1.5 font-bold text-teal-300 hover:text-white transition-colors cursor-pointer"
+          >
+            <span>{t("استعراض دراسة الحالة ←", "View Case Study →")}</span>
+          </button>
+        ) : (
+          <Link
+            href={`/projects/${project.slug}`}
+            className="inline-flex items-center gap-1.5 font-bold text-teal-300 hover:text-white transition-colors"
+          >
+            <span>استعراض اللوحة والتفاصيل ←</span>
+          </Link>
+        )}
 
         {galleryImages.length > 1 ? (
           <span className="text-amber-300 font-semibold">
@@ -253,10 +326,17 @@ export function ProjectCard({
         ) : (
           <span className="text-slate-400 flex items-center gap-1">
             <CheckCircle2 className="h-3.5 w-3.5 text-teal-400" />
-            <span>دراسة حالة</span>
+            <span>{t("دراسة حالة", "Case Study")}</span>
           </span>
         )}
       </div>
+
+      {isSqlCaseStudy && (
+        <AdventureWorksModal
+          open={modalOpen}
+          onClose={() => setModalOpen(false)}
+        />
+      )}
     </article>
   );
 }

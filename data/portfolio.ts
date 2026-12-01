@@ -152,6 +152,7 @@ export const philosophy = [
 
 export type ProjectCategory =
   | "الكل"
+  | "SQL وتحليل البيانات"
   | "تجزئة وتجارة إلكترونية"
   | "إدارة مرافق وعمليات"
   | "تحليلات العملاء"
@@ -164,6 +165,7 @@ export type ProjectCategory =
 
 export const projectCategories: ProjectCategory[] = [
   "الكل",
+  "SQL وتحليل البيانات",
   "تجزئة وتجارة إلكترونية",
   "إدارة مرافق وعمليات",
   "تحليلات العملاء",
@@ -199,6 +201,37 @@ export type Project = {
 };
 
 export const projects: Project[] = [
+  {
+    slug: "adventureworks-executive-sql-yoy-analysis",
+    title: "تحليل المبيعات والربحية (T-SQL – AdventureWorks)",
+    category: "SQL وتحليل البيانات",
+    accent: "teal",
+    summary:
+      "استعلام T-SQL لتحليل الإيرادات وصافي الربح والنمو السنوي (YoY) عبر الأقاليم والفئات، مع فلترة تلقائية للسنوات المكتملة فقط.",
+    problem:
+      "وجود سنوات تقويمية غير مكتملة (أقل من 12 شهراً) في البيانات الخام يؤدي إلى نسب نمو سنوية مضللة.",
+    approach:
+      "بناء 4 طبقات CTE مع Window Functions (LAG, DENSE_RANK) وحصر التحليل ديناميكياً في السنوات المكتملة (12 شهراً) باستخدام NULLIF.",
+    result:
+      "تحليل $43.34M إيرادات و$3.28M صافي ربح لعام 2013 عبر 9 قطاعات، وكشف هامش 49.63% للإكسسوارات مقابل 2.03% لدراجات أمريكا الشمالية.",
+    technologies: ["T-SQL", "SQL Server", "Window Functions", "Data Quality"],
+    github:
+      "https://github.com/aymanyalshehri/Ayman_Portfolio/blob/main/projects/sql/sales_profitability_yoy_analysis.sql",
+    demo: "/projects/adventureworks-executive-sql-yoy-analysis",
+    imageUrl: "/images/adventureworks-sql-preview.png",
+    metrics: [
+      { value: "$43.34M", label: "الإيرادات (2013)" },
+      { value: "$3.28M", label: "صافي الربح" },
+      { value: "49.63%", label: "أعلى هامش ربح" },
+      { value: "2.03%", label: "أضعف هامش ربح" },
+    ],
+    dataset: "قاعدة بيانات AdventureWorks2022 لطلبات المبيعات المعتمدة (Status = 5).",
+    preprocessing: "استبعاد السنوات غير المكتملة ديناميكياً وحماية القسمة بـ NULLIF.",
+    architecture: "4 طبقات CTEs ودوال النوافذ (LAG, DENSE_RANK, Running SUM).",
+    evaluation: "التحقق من مطابقة إجمالي 2013 ($43.34M إيرادات و$3.28M صافي ربح).",
+    impact: "مراجعة تسعير دراجات أمريكا الشمالية والتركيز على الإكسسوارات عالية الهامش.",
+    challenges: "ضبط تصفية سنة الأساس بعد حساب LAG() للحفاظ على دقة النسب.",
+  },
   {
     slug: "retail-branches-targets-discounts-analytics",
     title: "منظومة تحليل مبيعات التجزئة والفروع والخصومات · Retail Branches, Discounts & Channels Analytics",

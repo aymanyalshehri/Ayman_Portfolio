@@ -30,7 +30,7 @@ export function ProjectShowcase({
           <SectionReveal key={project.slug} delay={(index % 3) * 0.04} className="glass-panel group overflow-hidden rounded-2xl transition hover:-translate-y-1 hover:border-cyan-200/30">
             <Link href={`/projects/${project.slug}`} className="block">
               <div className="relative aspect-[16/10] overflow-hidden bg-[#07111e]">
-                <img src={encodeURI(getProjectImageUrl(project))} alt={`${project.title} dashboard preview`} className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-[1.03]" />
+                <img src={encodeURI(getProjectImageUrl(project))} alt={`${project.title} preview`} className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-[1.03]" />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#05060a]/76 via-transparent to-transparent" />
                 <span className="absolute left-4 top-4 rounded-full border border-cyan-200/20 bg-cyan-300/10 px-3 py-1 font-mono text-[10px] uppercase tracking-[.16em] text-cyan-100">{project.category}</span>
               </div>

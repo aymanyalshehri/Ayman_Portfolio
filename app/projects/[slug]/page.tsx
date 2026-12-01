@@ -11,12 +11,16 @@ import {
   Wrench,
   Zap,
 } from "lucide-react";
+import { AdventureWorksCaseStudy } from "@/components/adventureworks-case-study";
 import { PageVideoShell } from "@/components/page-video-shell";
 import { ProjectMediaGallery } from "@/components/project-media-gallery";
 import { SectionReveal } from "@/components/section-reveal";
+import { AW_COPY, AW_SQL_TAGS } from "@/data/adventureworks-sql";
 import { projects } from "@/data/portfolio";
 
 type Props = { params: Promise<{ slug: string }> };
+
+const SQL_PROJECT_SLUG = "adventureworks-executive-sql-yoy-analysis";
 
 export function generateStaticParams() {
   return projects.map((project) => ({ slug: project.slug }));
@@ -53,6 +57,43 @@ export default async function ProjectDetailPage({ params }: Props) {
   const { slug } = await params;
   const project = projects.find((item) => item.slug === slug);
   if (!project) notFound();
+
+  if (project.slug === SQL_PROJECT_SLUG) {
+    return (
+      <PageVideoShell className="projects-detail-shell">
+        <div className="relative w-full pt-28 pb-24 text-right">
+          <section className="container-shell mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 space-y-6">
+            <Link
+              href="/projects"
+              className="inline-flex items-center gap-2 text-xs font-mono font-bold text-teal-300 hover:text-white transition"
+            >
+              <ArrowRight className="h-4 w-4" />
+              <span>العودة إلى كافة المشاريع / Back to Projects</span>
+            </Link>
+
+            <div className="space-y-3">
+              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white tracking-tight leading-tight">
+                <GradientTitle>{AW_COPY.titleAr}</GradientTitle>
+              </h1>
+
+              <div className="flex flex-wrap gap-2">
+                {AW_SQL_TAGS.map((tag) => (
+                  <span
+                    key={tag}
+                    className="rounded-md border border-white/10 bg-white/5 px-3 py-1 font-mono text-xs text-slate-300"
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <AdventureWorksCaseStudy />
+          </section>
+        </div>
+      </PageVideoShell>
+    );
+  }
 
   const galleryImages =
     project.gallery && project.gallery.length > 0

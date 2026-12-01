@@ -7,7 +7,7 @@ import {
 } from "lucide-react";
 import { PageVideoShell } from "@/components/page-video-shell";
 import { ProjectGallery } from "@/components/project-gallery";
-import { profile, projects } from "@/data/portfolio";
+import { projectCategories, projects } from "@/data/portfolio";
 
 export const metadata = {
   title: "المشاريع ونماذج الأعمال | أيمن يحيى الشهري — لوحات Power BI وذكاء الأعمال",
@@ -86,7 +86,9 @@ export default function ProjectsPage() {
               <Layers className="h-4 w-4 text-purple-300" />
             </div>
             <div className="mt-3">
-              <span className="text-3xl font-black text-white font-mono">8</span>
+              <span className="text-3xl font-black text-white font-mono">
+                {projectCategories.length - 1}
+              </span>
               <span className="block text-xs text-slate-100 mt-0.5">مجالات تشغيلية وتجارية</span>
             </div>
           </div>
